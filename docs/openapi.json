@@ -1,0 +1,4624 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registrasi berhasil dan mengembalikan token JWT"
+          },
+          "409": {
+            "description": "Username atau email sudah digunakan"
+          }
+        },
+        "summary": "Registrasi akun pengguna baru",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil dan mengembalikan token JWT"
+          },
+          "401": {
+            "description": "Kredensial tidak valid atau akun dinonaktifkan"
+          }
+        },
+        "summary": "Masuk dengan username atau email",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "AuthController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Data akun pengguna terotentikasi"
+          },
+          "401": {
+            "description": "Token tidak valid atau belum login"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mendapatkan profil akun yang sedang login",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/user/profile": {
+      "get": {
+        "operationId": "UserController_getMyProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Profil pengguna"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mendapatkan profil lengkap pengguna yang sedang login",
+        "tags": [
+          "User & Profile"
+        ]
+      },
+      "patch": {
+        "operationId": "UserController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui profil (nama, bio, tingkat kelas, sekolah, no hp)",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/user/avatar": {
+      "patch": {
+        "operationId": "UserController_updateAvatar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAvatarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avatar berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui avatar pengguna (URL eksternal atau pilihan preset Dicebear tanpa upload file)",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/user/change-password": {
+      "patch": {
+        "operationId": "UserController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kata sandi berhasil diubah"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mengubah kata sandi pengguna",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/user/change-email": {
+      "patch": {
+        "operationId": "UserController_changeEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mengubah email pengguna",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/user/account": {
+      "delete": {
+        "operationId": "UserController_deactivateAccount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Akun dinonaktifkan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menonaktifkan akun sendiri (soft delete)",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/user/public/{uuid}": {
+      "get": {
+        "operationId": "UserController_getPublicProfile",
+        "parameters": [
+          {
+            "name": "uuid",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data profil publik"
+          }
+        },
+        "summary": "Melihat profil publik pengguna berdasarkan UUID",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/user/{id}/reputation": {
+      "post": {
+        "operationId": "UserController_addReputation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddReputationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Poin reputasi berhasil disesuaikan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "[Admin] Menambah atau mengurangi poin reputasi siswa",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/user": {
+      "get": {
+        "operationId": "UserController_findAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "[Admin] Menampilkan daftar seluruh pengguna",
+        "tags": [
+          "User & Profile"
+        ]
+      },
+      "post": {
+        "operationId": "UserController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "[Admin] Membuat pengguna baru langsung",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/user/{id}": {
+      "get": {
+        "operationId": "UserController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "[Admin] Mendapatkan detail pengguna berdasarkan ID internal",
+        "tags": [
+          "User & Profile"
+        ]
+      }
+    },
+    "/wallet/me": {
+      "get": {
+        "operationId": "WalletController_getMyWallet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Informasi dompet koin pengguna"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mendapatkan informasi dompet pengguna saat ini",
+        "tags": [
+          "Wallet & Coin"
+        ]
+      }
+    },
+    "/wallet/topup": {
+      "post": {
+        "operationId": "WalletController_topUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopUpWalletDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saldo koin berhasil ditambahkan"
+          },
+          "400": {
+            "description": "Jumlah koin tidak valid"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Top up saldo koin pengguna",
+        "tags": [
+          "Wallet & Coin"
+        ]
+      }
+    },
+    "/wallet/lock": {
+      "post": {
+        "operationId": "WalletController_lockCoin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockCoinDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Koin berhasil dikunci"
+          },
+          "400": {
+            "description": "Saldo koin tidak mencukupi untuk dikunci"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kunci sejumlah koin ke saldo terkunci (escrow)",
+        "tags": [
+          "Wallet & Coin"
+        ]
+      }
+    },
+    "/wallet/unlock": {
+      "post": {
+        "operationId": "WalletController_unlockCoin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockCoinDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Koin berhasil dibuka"
+          },
+          "400": {
+            "description": "Saldo terkunci tidak mencukupi untuk dibuka"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Buka koin dari saldo terkunci kembali ke saldo utama",
+        "tags": [
+          "Wallet & Coin"
+        ]
+      }
+    },
+    "/wallet/transfer-locked": {
+      "post": {
+        "operationId": "WalletController_transferLockedCoin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferLockedCoinDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Koin terkunci berhasil ditransfer"
+          },
+          "400": {
+            "description": "Transfer gagal karena saldo tidak cukup atau target tidak valid"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Transfer koin dari saldo terkunci ke dompet tujuan",
+        "tags": [
+          "Wallet & Coin"
+        ]
+      }
+    },
+    "/wallet/transactions": {
+      "get": {
+        "operationId": "WalletController_getTransactions",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Nomor halaman pagination",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Filter berdasarkan jenis transaksi koin",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TOPUP",
+                "REWARD",
+                "TRYOUT_FEE",
+                "PURCHASE",
+                "DEDUCTION",
+                "REFUND"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar riwayat transaksi koin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mendapatkan riwayat mutasi/transaksi koin dompet",
+        "tags": [
+          "Wallet & Coin"
+        ]
+      }
+    },
+    "/coin-packages": {
+      "get": {
+        "operationId": "CoinPackageController_findAllActive",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Pencarian nama paket koin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter status aktif",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Nomor halaman pagination",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar paket koin aktif"
+          }
+        },
+        "summary": "Daftar katalog paket koin aktif untuk publik",
+        "tags": [
+          "Coin Package"
+        ]
+      },
+      "post": {
+        "operationId": "CoinPackageController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCoinPackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Paket koin berhasil dibuat"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Membuat paket koin baru (Admin)",
+        "tags": [
+          "Coin Package"
+        ]
+      }
+    },
+    "/coin-packages/admin": {
+      "get": {
+        "operationId": "CoinPackageController_findAllAdmin",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Pencarian nama paket koin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter status aktif",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Nomor halaman pagination",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar paket koin untuk admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Daftar seluruh paket koin untuk admin (termasuk pagination & filter)",
+        "tags": [
+          "Coin Package"
+        ]
+      }
+    },
+    "/coin-packages/{id}": {
+      "get": {
+        "operationId": "CoinPackageController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail paket koin"
+          },
+          "404": {
+            "description": "Paket koin tidak ditemukan"
+          }
+        },
+        "summary": "Detail paket koin berdasarkan ID",
+        "tags": [
+          "Coin Package"
+        ]
+      },
+      "patch": {
+        "operationId": "CoinPackageController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCoinPackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Paket koin berhasil diperbarui"
+          },
+          "404": {
+            "description": "Paket koin tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui paket koin (Admin)",
+        "tags": [
+          "Coin Package"
+        ]
+      },
+      "delete": {
+        "operationId": "CoinPackageController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paket koin berhasil dihapus"
+          },
+          "404": {
+            "description": "Paket koin tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menghapus (soft delete) paket koin (Admin)",
+        "tags": [
+          "Coin Package"
+        ]
+      }
+    },
+    "/memberships": {
+      "get": {
+        "operationId": "MembershipController_findAllActive",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Pencarian nama paket membership",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "planType",
+            "required": false,
+            "in": "query",
+            "description": "Filter tipe paket membership",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INDIVIDUAL",
+                "GROUP"
+              ]
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter status aktif",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Nomor halaman pagination",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar paket membership aktif"
+          }
+        },
+        "summary": "Daftar paket membership aktif untuk publik",
+        "tags": [
+          "Membership Plan"
+        ]
+      },
+      "post": {
+        "operationId": "MembershipController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMembershipPlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Paket membership berhasil dibuat"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Membuat paket membership baru (Admin)",
+        "tags": [
+          "Membership Plan"
+        ]
+      }
+    },
+    "/memberships/admin": {
+      "get": {
+        "operationId": "MembershipController_findAllAdmin",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Pencarian nama paket membership",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "planType",
+            "required": false,
+            "in": "query",
+            "description": "Filter tipe paket membership",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INDIVIDUAL",
+                "GROUP"
+              ]
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter status aktif",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Nomor halaman pagination",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar paket membership untuk admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Daftar seluruh paket membership untuk admin (termasuk pagination & filter)",
+        "tags": [
+          "Membership Plan"
+        ]
+      }
+    },
+    "/memberships/{id}": {
+      "get": {
+        "operationId": "MembershipController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail paket membership"
+          },
+          "404": {
+            "description": "Paket membership tidak ditemukan"
+          }
+        },
+        "summary": "Detail paket membership berdasarkan ID",
+        "tags": [
+          "Membership Plan"
+        ]
+      },
+      "patch": {
+        "operationId": "MembershipController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMembershipPlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Paket membership berhasil diperbarui"
+          },
+          "404": {
+            "description": "Paket membership tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui paket membership (Admin)",
+        "tags": [
+          "Membership Plan"
+        ]
+      },
+      "delete": {
+        "operationId": "MembershipController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paket membership berhasil dihapus"
+          },
+          "404": {
+            "description": "Paket membership tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menghapus (soft delete) paket membership (Admin)",
+        "tags": [
+          "Membership Plan"
+        ]
+      }
+    },
+    "/courses": {
+      "get": {
+        "operationId": "CourseController_findAll",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Pencarian kata kunci pada judul atau deskripsi",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Filter berdasarkan kategori",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "description": "Filter berdasarkan tingkat kesulitan",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isFree",
+            "required": false,
+            "in": "query",
+            "description": "Filter kursus gratis atau berbayar",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Nomor halaman pagination",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman",
+            "schema": {
+              "default": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar kursus aktif"
+          }
+        },
+        "summary": "Daftar katalog kursus publik dengan filter dan pagination",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "post": {
+        "operationId": "CourseController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kursus berhasil dibuat"
+          },
+          "400": {
+            "description": "Payload tidak valid"
+          },
+          "409": {
+            "description": "Slug sudah digunakan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Membuat kursus baru (Admin)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/id/{id}": {
+      "get": {
+        "operationId": "CourseController_findOneById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail kursus dengan modul dan lesson"
+          },
+          "404": {
+            "description": "Kursus tidak ditemukan"
+          }
+        },
+        "summary": "Detail kursus berdasarkan ID integer",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{slug}": {
+      "get": {
+        "operationId": "CourseController_findOneBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail kursus dengan modul dan lesson"
+          },
+          "404": {
+            "description": "Kursus tidak ditemukan"
+          }
+        },
+        "summary": "Detail kursus berdasarkan slug unik",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{id}": {
+      "patch": {
+        "operationId": "CourseController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kursus berhasil diperbarui"
+          },
+          "404": {
+            "description": "Kursus tidak ditemukan"
+          },
+          "409": {
+            "description": "Slug sudah digunakan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui data kursus (Admin)",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "delete": {
+        "operationId": "CourseController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kursus berhasil dihapus"
+          },
+          "404": {
+            "description": "Kursus tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menghapus (soft delete) kursus (Admin)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{courseId}/modules": {
+      "post": {
+        "operationId": "CourseController_createModule",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateModuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Modul berhasil dibuat"
+          },
+          "404": {
+            "description": "Kursus tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menambahkan modul baru pada kursus (Admin)",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "get": {
+        "operationId": "CourseController_getModules",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar modul"
+          },
+          "404": {
+            "description": "Kursus tidak ditemukan"
+          }
+        },
+        "summary": "Daftar modul aktif dalam kursus urut orderIndex",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{courseId}/modules/reorder": {
+      "post": {
+        "operationId": "CourseController_reorderModules",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderModulesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Urutan modul berhasil diperbarui"
+          },
+          "400": {
+            "description": "Daftar ID modul tidak valid atau duplikat"
+          },
+          "404": {
+            "description": "Kursus tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mengubah urutan modul secara atomik (Admin)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/courses/{courseId}/modules/{moduleId}": {
+      "patch": {
+        "operationId": "CourseController_updateModule",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "moduleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateModuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Modul berhasil diperbarui"
+          },
+          "404": {
+            "description": "Modul tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui judul atau urutan modul (Admin)",
+        "tags": [
+          "Courses"
+        ]
+      },
+      "delete": {
+        "operationId": "CourseController_removeModule",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "moduleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Modul berhasil dihapus"
+          },
+          "404": {
+            "description": "Modul tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menghapus (soft delete) modul (Admin)",
+        "tags": [
+          "Courses"
+        ]
+      }
+    },
+    "/modules/{moduleId}/lessons": {
+      "post": {
+        "operationId": "LessonController_createLesson",
+        "parameters": [
+          {
+            "name": "moduleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLessonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lesson berhasil dibuat"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Membuat lesson material di bawah module tertentu (Admin)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/lessons/{id}": {
+      "get": {
+        "operationId": "LessonController_getLesson",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail lesson beserta blocks"
+          }
+        },
+        "summary": "Mendapatkan detail lesson dan daftar blok kontennya",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      },
+      "patch": {
+        "operationId": "LessonController_updateLesson",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLessonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lesson berhasil diupdate"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mengubah metadata lesson (Admin)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      },
+      "delete": {
+        "operationId": "LessonController_deleteLesson",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lesson berhasil dihapus secara soft-delete"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete lesson (Admin)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/lessons/{lessonId}/blocks": {
+      "post": {
+        "operationId": "LessonController_createBlock",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBlockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Blok berhasil ditambahkan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menambahkan polymorphic content block ke lesson (Admin)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/lessons/{lessonId}/blocks/reorder": {
+      "post": {
+        "operationId": "LessonController_reorderBlocks",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderBlocksDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Urutan blok berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mengurutkan ulang urutan blok konten lesson (Admin)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/lessons/{lessonId}/blocks/{blockId}": {
+      "patch": {
+        "operationId": "LessonController_updateBlock",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "blockId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBlockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Blok berhasil diupdate"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mengubah content block (Admin)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      },
+      "delete": {
+        "operationId": "LessonController_deleteBlock",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "blockId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Blok berhasil dihapus"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menghapus content block (Admin)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/lessons/{lessonId}/progress": {
+      "post": {
+        "operationId": "LessonController_updateProgress",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackProgressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Progress berhasil disimpan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui watch progress detik materi lesson",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      },
+      "patch": {
+        "operationId": "LessonController_patchProgress",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackProgressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Progress berhasil disimpan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui watch progress detik materi lesson (PATCH)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/lessons/{lessonId}/complete": {
+      "post": {
+        "operationId": "LessonController_markAsCompleted",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lesson berhasil ditandai selesai"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menandai lesson selesai dipelajari (idempotent)",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/courses/{courseId}/progress": {
+      "get": {
+        "operationId": "LessonController_getCourseProgress",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Statistik progress kursus"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menghitung persentase penyelesaian kursus pengguna",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/courses/{courseId}/my-progress": {
+      "get": {
+        "operationId": "LessonController_getUserCourseProgress",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar progress user"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Daftar detail progress user untuk seluruh materi dalam kursus",
+        "tags": [
+          "Lesson & Learning"
+        ]
+      }
+    },
+    "/tryouts/programs": {
+      "get": {
+        "operationId": "TryoutController_getPrograms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Daftar program pembelajaran"
+          }
+        },
+        "summary": "Daftar program pembelajaran aktif (publik)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      },
+      "post": {
+        "operationId": "TryoutController_createProgram",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProgramDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Program berhasil dibuat"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Membuat program pembelajaran baru (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/programs/{id}": {
+      "patch": {
+        "operationId": "TryoutController_updateProgram",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Program berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui program pembelajaran (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/packages": {
+      "get": {
+        "operationId": "TryoutController_getPackages",
+        "parameters": [
+          {
+            "name": "programId",
+            "required": false,
+            "in": "query",
+            "description": "Filter berdasarkan ID program",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "programSlug",
+            "required": false,
+            "in": "query",
+            "description": "Filter berdasarkan slug program",
+            "schema": {
+              "example": "utbk-snbt-2026",
+              "type": "string"
+            }
+          },
+          {
+            "name": "isFree",
+            "required": false,
+            "in": "query",
+            "description": "Filter paket gratis/berbayar",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter status aktif",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Halaman",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar paket tryout"
+          }
+        },
+        "summary": "Daftar katalog paket tryout dengan filter",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      },
+      "post": {
+        "operationId": "TryoutController_createPackage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Paket tryout berhasil dibuat"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Membuat paket tryout baru (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/packages/{id}": {
+      "get": {
+        "operationId": "TryoutController_getPackageDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail paket tryout"
+          }
+        },
+        "summary": "Detail paket tryout beserta daftar subtes",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      },
+      "patch": {
+        "operationId": "TryoutController_updatePackage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Paket tryout berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui paket tryout (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      },
+      "delete": {
+        "operationId": "TryoutController_deletePackage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paket tryout berhasil dihapus"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete paket tryout (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/packages/{packageId}/start": {
+      "post": {
+        "operationId": "TryoutController_startAttemptFromPackage",
+        "parameters": [
+          {
+            "name": "packageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Sesi tryout dimulai/dilanjutkan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memulai atau melanjutkan sesi tryout untuk paket tertentu",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/packages/{id}/leaderboard": {
+      "get": {
+        "operationId": "TryoutController_getLeaderboard",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Halaman leaderboard",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah peringkat per halaman",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Leaderboard tryout"
+          }
+        },
+        "summary": "Papan peringkat tryout (skor tertinggi, lalu waktu tercepat)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/packages/{packageId}/subtests": {
+      "post": {
+        "operationId": "TryoutController_createSubtest",
+        "parameters": [
+          {
+            "name": "packageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubtestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subtes berhasil dibuat"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menambahkan subtes baru ke paket tryout (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      },
+      "get": {
+        "operationId": "TryoutController_getSubtests",
+        "parameters": [
+          {
+            "name": "packageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar subtes"
+          }
+        },
+        "summary": "Daftar subtes dalam paket tryout urut orderIndex",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/subtests/{id}": {
+      "patch": {
+        "operationId": "TryoutController_updateSubtest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubtestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Subtes berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui metadata subtes (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      },
+      "delete": {
+        "operationId": "TryoutController_deleteSubtest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Subtes berhasil dihapus"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete subtes tryout (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/subtests/{subtestId}/questions": {
+      "post": {
+        "operationId": "TryoutController_createQuestion",
+        "parameters": [
+          {
+            "name": "subtestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Soal berhasil dibuat"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Membuat soal beserta pilihan jawaban dalam subtes (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      },
+      "get": {
+        "operationId": "TryoutController_getQuestions",
+        "parameters": [
+          {
+            "name": "subtestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar soal subtes"
+          }
+        },
+        "summary": "Daftar soal dan opsi dalam subtes",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/questions/{id}": {
+      "patch": {
+        "operationId": "TryoutController_updateQuestion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Soal berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui soal, pembahasan, atau bobot kesulitan (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      },
+      "delete": {
+        "operationId": "TryoutController_deleteQuestion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Soal berhasil dihapus"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete soal tryout (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/tryouts/options/{id}": {
+      "patch": {
+        "operationId": "TryoutController_updateOption",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Opsi berhasil diperbarui"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memperbarui opsi pilihan jawaban (Admin)",
+        "tags": [
+          "Tryout & CBT"
+        ]
+      }
+    },
+    "/attempts/start": {
+      "post": {
+        "operationId": "AttemptController_startAttempt",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAttemptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sesi attempt tryout aktif"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memulai atau melanjutkan sesi tryout (idempotent)",
+        "tags": [
+          "Tryout Attempts"
+        ]
+      }
+    },
+    "/attempts/my-attempts": {
+      "get": {
+        "operationId": "AttemptController_getMyAttempts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Daftar riwayat attempt"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Riwayat attempt tryout milik kandidat yang sedang login",
+        "tags": [
+          "Tryout Attempts"
+        ]
+      }
+    },
+    "/attempts/{id}": {
+      "get": {
+        "operationId": "AttemptController_getAttemptDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail attempt"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Detail attempt beserta sisa waktu pengerjaan",
+        "tags": [
+          "Tryout Attempts"
+        ]
+      }
+    },
+    "/attempts/{id}/exam": {
+      "get": {
+        "operationId": "AttemptController_getAttemptExam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar subtes dan soal ter-sanitasi"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lembar soal ujian (tanpa kunci jawaban & pembahasan)",
+        "tags": [
+          "Tryout Attempts"
+        ]
+      }
+    },
+    "/attempts/{id}/answers": {
+      "post": {
+        "operationId": "AttemptController_saveAnswer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Jawaban berhasil disimpan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menyimpan jawaban soal dan status ragu-ragu secara real-time",
+        "tags": [
+          "Tryout Attempts"
+        ]
+      },
+      "get": {
+        "operationId": "AttemptController_getAnswers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar jawaban tersimpan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mengambil seluruh jawaban tersimpan pada sesi attempt",
+        "tags": [
+          "Tryout Attempts"
+        ]
+      }
+    },
+    "/attempts/{id}/submit": {
+      "post": {
+        "operationId": "AttemptController_submitAttempt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attempt berhasil disubmit dan dievaluasi"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit attempt dan hitung skor berbobot secara atomik",
+        "tags": [
+          "Tryout Attempts"
+        ]
+      }
+    },
+    "/attempts/{id}/review": {
+      "get": {
+        "operationId": "AttemptController_getReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail review attempt"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Review jawaban, kunci, dan pembahasan setelah submit",
+        "tags": [
+          "Tryout Attempts"
+        ]
+      }
+    },
+    "/notifications": {
+      "get": {
+        "operationId": "NotificationController_getNotifications",
+        "parameters": [
+          {
+            "name": "unreadOnly",
+            "required": false,
+            "in": "query",
+            "description": "Filter hanya notifikasi yang belum dibaca",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Nomor halaman pagination",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman (maksimal 100)",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2147483647,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar notifikasi dengan pagination"
+          },
+          "400": {
+            "description": "Parameter query pagination atau filter tidak valid"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mendapatkan daftar notifikasi pengguna yang sedang login",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/unread-count": {
+      "get": {
+        "operationId": "NotificationController_getUnreadCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Jumlah notifikasi yang belum dibaca"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mendapatkan jumlah notifikasi yang belum dibaca",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/read-all": {
+      "patch": {
+        "operationId": "NotificationController_markAllAsRead",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Semua notifikasi berhasil ditandai telah dibaca"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menandai seluruh notifikasi pengguna sebagai sudah dibaca",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "operationId": "NotificationController_markAsRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notifikasi berhasil ditandai telah dibaca"
+          },
+          "400": {
+            "description": "ID notifikasi harus berupa bilangan bulat"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          },
+          "403": {
+            "description": "Anda tidak memiliki akses ke notifikasi ini"
+          },
+          "404": {
+            "description": "Notifikasi tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menandai satu notifikasi sebagai sudah dibaca",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/discussions": {
+      "get": {
+        "operationId": "DiscussionController_findAll",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Filter berdasarkan kategori diskusi",
+            "schema": {
+              "example": "GENERAL",
+              "type": "string",
+              "enum": [
+                "GENERAL",
+                "TRYOUT_QUESTION",
+                "COURSE_LESSON"
+              ]
+            }
+          },
+          {
+            "name": "tryoutQuestionId",
+            "required": false,
+            "in": "query",
+            "description": "Filter berdasarkan ID soal tryout",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lessonId",
+            "required": false,
+            "in": "query",
+            "description": "Filter berdasarkan ID materi pelajaran",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Kata kunci pencarian pada judul atau konten diskusi",
+            "schema": {
+              "example": "integral",
+              "type": "string"
+            }
+          },
+          {
+            "name": "isResolved",
+            "required": false,
+            "in": "query",
+            "description": "Filter status diskusi (true = terselesaikan, false = belum)",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Nomor halaman pagination",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah item per halaman (maksimal 100)",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar diskusi beserta metadata pagination"
+          },
+          "400": {
+            "description": "Parameter query filter atau pagination tidak valid"
+          }
+        },
+        "summary": "Mendapatkan daftar thread diskusi dengan filter dan pagination",
+        "tags": [
+          "Discussion Q&A"
+        ]
+      },
+      "post": {
+        "operationId": "DiscussionController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDiscussionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Thread diskusi berhasil dibuat"
+          },
+          "400": {
+            "description": "Data diskusi tidak valid, kategori tidak konsisten, atau saldo koin tidak mencukupi"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          },
+          "404": {
+            "description": "Soal tryout atau materi pelajaran yang ditautkan tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Membuat thread diskusi baru (opsional menautkan soal/materi dan mengunci koin bounty)",
+        "tags": [
+          "Discussion Q&A"
+        ]
+      }
+    },
+    "/discussions/replies/{replyId}/vote": {
+      "post": {
+        "operationId": "DiscussionController_toggleVote",
+        "parameters": [
+          {
+            "name": "replyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status vote dan jumlah upvote terbaru berhasil diperbarui"
+          },
+          "400": {
+            "description": "ID balasan tidak valid atau mencoba melakukan vote pada balasan sendiri"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          },
+          "404": {
+            "description": "Balasan diskusi tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memberikan atau membatalkan upvote pada balasan diskusi",
+        "tags": [
+          "Discussion Q&A"
+        ]
+      }
+    },
+    "/discussions/{id}": {
+      "get": {
+        "operationId": "DiscussionController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail thread diskusi beserta pohon balasan"
+          },
+          "400": {
+            "description": "ID diskusi harus berupa bilangan bulat"
+          },
+          "404": {
+            "description": "Diskusi tidak ditemukan"
+          }
+        },
+        "summary": "Mendapatkan detail thread diskusi, menaikkan viewCount, dan memuat balasan bertingkat",
+        "tags": [
+          "Discussion Q&A"
+        ]
+      },
+      "delete": {
+        "operationId": "DiscussionController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Diskusi berhasil dihapus"
+          },
+          "400": {
+            "description": "ID diskusi harus berupa bilangan bulat"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          },
+          "403": {
+            "description": "Anda tidak memiliki akses untuk menghapus diskusi ini"
+          },
+          "404": {
+            "description": "Diskusi tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menghapus thread diskusi (soft delete oleh pemilik atau ADMIN, membuka bounty jika belum selesai)",
+        "tags": [
+          "Discussion Q&A"
+        ]
+      }
+    },
+    "/discussions/{id}/replies": {
+      "post": {
+        "operationId": "DiscussionController_createReply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReplyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Balasan diskusi berhasil dibuat"
+          },
+          "400": {
+            "description": "Data balasan tidak valid atau balasan induk beda diskusi"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          },
+          "404": {
+            "description": "Diskusi atau balasan induk tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menambahkan balasan pada thread diskusi dan mengirim notifikasi ke pemilik diskusi",
+        "tags": [
+          "Discussion Q&A"
+        ]
+      }
+    },
+    "/discussions/{id}/best-answer/{replyId}": {
+      "post": {
+        "operationId": "DiscussionController_selectBestAnswer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "replyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Jawaban terbaik berhasil dipilih"
+          },
+          "400": {
+            "description": "Diskusi sudah terselesaikan, balasan beda diskusi, atau memilih balasan sendiri"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid atau tidak ditemukan"
+          },
+          "403": {
+            "description": "Hanya pemilik diskusi yang dapat memilih jawaban terbaik"
+          },
+          "404": {
+            "description": "Diskusi atau balasan diskusi tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Memilih jawaban terbaik oleh pemilik diskusi (transfer bounty +15 reputasi + notifikasi)",
+        "tags": [
+          "Discussion Q&A"
+        ]
+      }
+    },
+    "/chat/messages": {
+      "get": {
+        "operationId": "ChatController_getMessages",
+        "parameters": [
+          {
+            "name": "room",
+            "required": false,
+            "in": "query",
+            "description": "Nama channel/room chat (default: GLOBAL)",
+            "schema": {
+              "maxLength": 191,
+              "default": "GLOBAL",
+              "example": "GLOBAL",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Jumlah maksimal pesan yang diambil per halaman",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "example": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "beforeId",
+            "required": false,
+            "in": "query",
+            "description": "Cursor ID pesan untuk memuat pesan lebih lama sebelumnya",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2147483647,
+              "example": 42,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pesan chat beserta status hasMore"
+          },
+          "400": {
+            "description": "Parameter query tidak valid"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mendapatkan riwayat pesan chat per room (cursor pagination)",
+        "tags": [
+          "Global Chat"
+        ]
+      },
+      "post": {
+        "operationId": "ChatController_sendMessage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendChatMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pesan chat berhasil dikirim"
+          },
+          "400": {
+            "description": "Data pesan tidak valid"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid"
+          },
+          "404": {
+            "description": "Pesan yang dibalas tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mengirim pesan chat baru ke room (REST + broadcast WebSocket)",
+        "tags": [
+          "Global Chat"
+        ]
+      }
+    },
+    "/chat/messages/{id}": {
+      "delete": {
+        "operationId": "ChatController_deleteMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pesan chat berhasil dihapus"
+          },
+          "400": {
+            "description": "ID pesan tidak valid"
+          },
+          "401": {
+            "description": "Token autentikasi tidak valid"
+          },
+          "403": {
+            "description": "Anda tidak memiliki akses untuk menghapus pesan ini"
+          },
+          "404": {
+            "description": "Pesan chat tidak ditemukan"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Menghapus pesan chat (soft delete oleh pengirim atau ADMIN + broadcast WebSocket)",
+        "tags": [
+          "Global Chat"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Docs BelajarKita",
+    "description": "The BelajarKita API Documentation",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "KitaBelajar",
+      "description": ""
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "kenstein",
+            "description": "Username unik"
+          },
+          "email": {
+            "type": "string",
+            "example": "kenstein@example.com",
+            "description": "Email pengguna"
+          },
+          "password": {
+            "type": "string",
+            "example": "secret123",
+            "description": "Kata sandi minimal 6 karakter"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Ken Stein",
+            "description": "Nama lengkap pengguna"
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "password"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "example": "kenstein",
+            "description": "Username atau email terdaftar"
+          },
+          "password": {
+            "type": "string",
+            "example": "secret123",
+            "description": "Kata sandi pengguna"
+          }
+        },
+        "required": [
+          "identifier",
+          "password"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Ken Stein",
+            "description": "Nama lengkap pengguna"
+          },
+          "noHandphone": {
+            "type": "string",
+            "example": "081234567890",
+            "description": "Nomor handphone"
+          },
+          "bio": {
+            "type": "string",
+            "example": "Siswa pejuang UTBK SNBT 2026",
+            "description": "Biografi singkat"
+          },
+          "gradeLevel": {
+            "type": "string",
+            "example": "12 SMA",
+            "description": "Tingkat kelas / jenjang"
+          },
+          "schoolName": {
+            "type": "string",
+            "example": "SMA Negeri 1 Jakarta",
+            "description": "Nama sekolah / institusi"
+          }
+        }
+      },
+      "UpdateAvatarDto": {
+        "type": "object",
+        "properties": {
+          "avatarUrl": {
+            "type": "string",
+            "example": "https://api.dicebear.com/9.x/bottts/svg?seed=kenstein",
+            "description": "URL gambar avatar langsung (jika ada)"
+          },
+          "presetStyle": {
+            "type": "string",
+            "example": "bottts",
+            "enum": [
+              "bottts",
+              "adventurer",
+              "lorelei",
+              "thumbs",
+              "notionists",
+              "pixel-art"
+            ],
+            "description": "Preset gaya avatar (alternatif tanpa upload file: bottts, adventurer, lorelei, thumbs, pixel-art, notionists)"
+          },
+          "presetSeed": {
+            "type": "string",
+            "example": "my-custom-seed",
+            "description": "Kata kunci/seed untuk preset avatar"
+          }
+        }
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "example": "oldSecret123",
+            "description": "Kata sandi saat ini"
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "newSecret456",
+            "description": "Kata sandi baru (minimal 6 karakter)"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "ChangeEmailDto": {
+        "type": "object",
+        "properties": {
+          "newEmail": {
+            "type": "string",
+            "example": "newemail@example.com",
+            "description": "Alamat email baru"
+          },
+          "password": {
+            "type": "string",
+            "example": "secret123",
+            "description": "Kata sandi saat ini untuk konfirmasi"
+          }
+        },
+        "required": [
+          "newEmail",
+          "password"
+        ]
+      },
+      "AddReputationDto": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "number",
+            "example": 10,
+            "description": "Jumlah poin reputasi yang ditambahkan (bisa positif/negatif)"
+          }
+        },
+        "required": [
+          "points"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ],
+            "default": "USER"
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "password"
+        ]
+      },
+      "TopUpWalletDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "example": 100,
+            "description": "Jumlah koin yang ditambahkan",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "description": {
+            "type": "string",
+            "example": "Top up koin via manual/payment",
+            "description": "Keterangan transaksi"
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "LockCoinDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "example": 50,
+            "description": "Jumlah koin yang dikunci (escrow)",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "UnlockCoinDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "example": 50,
+            "description": "Jumlah koin yang dibuka dari saldo terkunci",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "TransferLockedCoinDto": {
+        "type": "object",
+        "properties": {
+          "targetWalletUuid": {
+            "type": "string",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "description": "UUID dompet tujuan"
+          },
+          "amount": {
+            "type": "number",
+            "example": 100,
+            "description": "Jumlah koin terkunci yang ditransfer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "description": {
+            "type": "string",
+            "example": "Hadiah / transfer koin tryout",
+            "description": "Keterangan transfer"
+          }
+        },
+        "required": [
+          "targetWalletUuid",
+          "amount"
+        ]
+      },
+      "CreateCoinPackageDto": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "example": "Starter 100 Koin",
+            "description": "Nama paket koin"
+          },
+          "coinAmount": {
+            "type": "number",
+            "example": 100,
+            "description": "Jumlah koin yang didapatkan"
+          },
+          "priceIdr": {
+            "type": "number",
+            "example": 25000,
+            "description": "Harga paket dalam IDR (Rupiah)"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Status keaktifan paket",
+            "default": true
+          }
+        },
+        "required": [
+          "packageName",
+          "coinAmount",
+          "priceIdr"
+        ]
+      },
+      "UpdateCoinPackageDto": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "type": "string",
+            "example": "Pro 250 Koin",
+            "description": "Nama paket koin"
+          },
+          "coinAmount": {
+            "type": "number",
+            "example": 250,
+            "description": "Jumlah koin yang didapatkan"
+          },
+          "priceIdr": {
+            "type": "number",
+            "example": 50000,
+            "description": "Harga paket dalam IDR (Rupiah)"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Status keaktifan paket"
+          }
+        }
+      },
+      "CreateMembershipPlanDto": {
+        "type": "object",
+        "properties": {
+          "planName": {
+            "type": "string",
+            "example": "Paket Belajar Mandiri (30 Hari)",
+            "description": "Nama paket membership"
+          },
+          "planType": {
+            "type": "string",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ],
+            "example": "INDIVIDUAL",
+            "description": "Tipe paket membership (INDIVIDUAL atau GROUP)",
+            "default": "INDIVIDUAL"
+          },
+          "maxMembers": {
+            "type": "number",
+            "example": 1,
+            "description": "Maksimum anggota yang dapat bergabung",
+            "default": 1
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 30,
+            "description": "Durasi masa aktif membership dalam hari",
+            "default": 30
+          },
+          "priceIdr": {
+            "type": "number",
+            "example": 75000,
+            "description": "Harga paket dalam IDR (Rupiah)"
+          },
+          "bonusCoinPerMember": {
+            "type": "number",
+            "example": 50,
+            "description": "Bonus koin per anggota",
+            "default": 0
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Status keaktifan paket membership",
+            "default": true
+          }
+        },
+        "required": [
+          "planName",
+          "priceIdr"
+        ]
+      },
+      "UpdateMembershipPlanDto": {
+        "type": "object",
+        "properties": {
+          "planName": {
+            "type": "string",
+            "example": "Paket Belajar Mandiri Plus",
+            "description": "Nama paket membership"
+          },
+          "planType": {
+            "type": "string",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ],
+            "example": "INDIVIDUAL",
+            "description": "Tipe paket membership (INDIVIDUAL atau GROUP)"
+          },
+          "maxMembers": {
+            "type": "number",
+            "example": 5,
+            "description": "Maksimum anggota yang dapat bergabung"
+          },
+          "durationDays": {
+            "type": "number",
+            "example": 60,
+            "description": "Durasi masa aktif membership dalam hari"
+          },
+          "priceIdr": {
+            "type": "number",
+            "example": 120000,
+            "description": "Harga paket dalam IDR (Rupiah)"
+          },
+          "bonusCoinPerMember": {
+            "type": "number",
+            "example": 100,
+            "description": "Bonus koin per anggota"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Status keaktifan paket membership"
+          }
+        }
+      },
+      "CreateCourseDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Pemrograman Go Modern",
+            "description": "Judul kursus"
+          },
+          "slug": {
+            "type": "string",
+            "example": "pemrograman-go-modern",
+            "description": "Slug kustom (opsional, otomatis dibuat jika kosong)"
+          },
+          "description": {
+            "type": "string",
+            "example": "Belajar concurrency dan microservices dengan Go",
+            "description": "Deskripsi kursus"
+          },
+          "category": {
+            "type": "string",
+            "example": "Backend",
+            "description": "Kategori kursus"
+          },
+          "level": {
+            "type": "string",
+            "example": "INTERMEDIATE",
+            "description": "Tingkat kesulitan (BEGINNER, INTERMEDIATE, ADVANCED)"
+          },
+          "isFree": {
+            "type": "boolean",
+            "example": true,
+            "description": "Apakah kursus gratis diakses",
+            "default": true
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/golang.png",
+            "description": "URL thumbnail cover kursus"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "category",
+          "level"
+        ]
+      },
+      "UpdateCourseDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Pemrograman Go Modern 2026 Edition",
+            "description": "Judul kursus"
+          },
+          "slug": {
+            "type": "string",
+            "example": "pemrograman-go-modern-2026",
+            "description": "Slug kursus baru"
+          },
+          "description": {
+            "type": "string",
+            "example": "Deskripsi kursus yang diperbarui",
+            "description": "Deskripsi kursus"
+          },
+          "category": {
+            "type": "string",
+            "example": "Backend",
+            "description": "Kategori kursus"
+          },
+          "level": {
+            "type": "string",
+            "example": "ADVANCED",
+            "description": "Tingkat kesulitan"
+          },
+          "isFree": {
+            "type": "boolean",
+            "example": false,
+            "description": "Apakah kursus gratis diakses"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/golang-adv.png",
+            "description": "URL thumbnail cover"
+          }
+        }
+      },
+      "CreateModuleDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Modul 1: Sintaks Dasar",
+            "description": "Judul modul materi kursus"
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 0,
+            "description": "Urutan indeks modul dalam kursus (otomatis urutan berikutnya jika dikosongkan)"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "ReorderModulesDto": {
+        "type": "object",
+        "properties": {
+          "orderedIds": {
+            "example": [
+              12,
+              10,
+              11
+            ],
+            "description": "Daftar ID modul kursus sesuai urutan baru yang diinginkan",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "orderedIds"
+        ]
+      },
+      "UpdateModuleDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Modul 1: Sintaks & Ekspresi Dasar",
+            "description": "Judul modul"
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 1,
+            "description": "Urutan indeks modul"
+          }
+        }
+      },
+      "CreateLessonDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Lesson 1: Intro to Variables",
+            "description": "Judul materi pelajaran"
+          },
+          "slug": {
+            "type": "string",
+            "example": "lesson-1-intro-to-variables",
+            "description": "Slug materi pelajaran"
+          },
+          "estimatedReadMinutes": {
+            "type": "number",
+            "example": 10,
+            "description": "Estimasi waktu baca (menit)",
+            "default": 0
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 0,
+            "description": "Urutan lesson dalam module",
+            "default": 0
+          },
+          "isPreviewFree": {
+            "type": "boolean",
+            "example": true,
+            "description": "Akses preview gratis",
+            "default": true
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "UpdateLessonDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Lesson 1: Variables & Constants"
+          },
+          "slug": {
+            "type": "string",
+            "example": "lesson-1-variables-and-constants"
+          },
+          "estimatedReadMinutes": {
+            "type": "number",
+            "example": 15
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 1
+          },
+          "isPreviewFree": {
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "CreateBlockDto": {
+        "type": "object",
+        "properties": {
+          "blockType": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "IMAGE",
+              "VIDEO",
+              "CODE",
+              "CALLOUT"
+            ],
+            "example": "TEXT",
+            "description": "Tipe polymorphic block"
+          },
+          "textContent": {
+            "type": "string",
+            "example": "Konten teks penjelasan materi"
+          },
+          "mediaUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/asset.png"
+          },
+          "caption": {
+            "type": "string",
+            "example": "typescript / WARNING / Caption gambar"
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "blockType"
+        ]
+      },
+      "ReorderBlocksDto": {
+        "type": "object",
+        "properties": {
+          "orderedIds": {
+            "example": [
+              503,
+              501,
+              502
+            ],
+            "description": "Daftar ID blok berurutan",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "orderedIds"
+        ]
+      },
+      "UpdateBlockDto": {
+        "type": "object",
+        "properties": {
+          "textContent": {
+            "type": "string",
+            "example": "Updated text content"
+          },
+          "mediaUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/updated.png"
+          },
+          "caption": {
+            "type": "string",
+            "example": "Updated caption"
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 1
+          }
+        }
+      },
+      "TrackProgressDto": {
+        "type": "object",
+        "properties": {
+          "lastWatchedSecond": {
+            "type": "number",
+            "example": 120,
+            "description": "Posisi detik tontonan (harus integer >= 0)"
+          }
+        },
+        "required": [
+          "lastWatchedSecond"
+        ]
+      },
+      "CreateProgramDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "UTBK-SNBT 2026",
+            "description": "Nama program belajar"
+          },
+          "slug": {
+            "type": "string",
+            "example": "utbk-snbt-2026",
+            "description": "Slug unik program (opsional, auto-generate dari nama jika kosong)"
+          },
+          "description": {
+            "type": "string",
+            "example": "Persiapan Masuk PTN Jalur SNBT",
+            "description": "Deskripsi program belajar"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Status aktif program"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateProgramDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreatePackageDto": {
+        "type": "object",
+        "properties": {
+          "programId": {
+            "type": "number",
+            "example": 1,
+            "description": "ID program pembelajaran"
+          },
+          "title": {
+            "type": "string",
+            "example": "Tryout Akbar UTBK Seri 1",
+            "description": "Judul paket tryout"
+          },
+          "description": {
+            "type": "string",
+            "example": "Simulasi berbasis komputer waktu nyata",
+            "description": "Deskripsi paket"
+          },
+          "totalDurationMinutes": {
+            "type": "number",
+            "example": 120,
+            "description": "Total durasi pengerjaan dalam menit"
+          },
+          "isFree": {
+            "type": "boolean",
+            "example": true,
+            "description": "Apakah paket tryout gratis"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "2026-12-01T08:00:00.000Z",
+            "description": "Waktu mulai jendela tryout (ISO-8601)"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "2026-12-01T18:00:00.000Z",
+            "description": "Waktu berakhir jendela tryout (ISO-8601)"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Status aktif paket"
+          }
+        },
+        "required": [
+          "programId",
+          "title",
+          "description",
+          "totalDurationMinutes"
+        ]
+      },
+      "UpdatePackageDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateSubtestDto": {
+        "type": "object",
+        "properties": {
+          "subtestName": {
+            "type": "string",
+            "example": "Kemampuan Penalaran Umum",
+            "description": "Nama subtes"
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 30,
+            "description": "Durasi pengerjaan subtes dalam menit"
+          },
+          "questionCount": {
+            "type": "number",
+            "example": 20,
+            "description": "Jumlah soal dalam subtes"
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 1,
+            "description": "Urutan subtes dalam paket"
+          }
+        },
+        "required": [
+          "subtestName",
+          "durationMinutes"
+        ]
+      },
+      "UpdateSubtestDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateOptionItemDto": {
+        "type": "object",
+        "properties": {
+          "optionLabel": {
+            "type": "string",
+            "example": "A",
+            "description": "Label pilihan jawaban (A, B, C, D, E)"
+          },
+          "optionText": {
+            "type": "string",
+            "example": "12",
+            "description": "Teks pilihan jawaban"
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/opt-a.png"
+          },
+          "isCorrect": {
+            "type": "boolean",
+            "example": false,
+            "description": "Penanda jawaban benar"
+          }
+        },
+        "required": [
+          "optionLabel",
+          "optionText"
+        ]
+      },
+      "CreateQuestionDto": {
+        "type": "object",
+        "properties": {
+          "questionText": {
+            "type": "string",
+            "example": "Berapakah akar kuadrat dari 144?",
+            "description": "Teks pertanyaan"
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/q1.png"
+          },
+          "questionType": {
+            "type": "string",
+            "enum": [
+              "MULTIPLE_CHOICE",
+              "COMPLEX_MULTIPLE_CHOICE",
+              "ESSAY"
+            ],
+            "default": "MULTIPLE_CHOICE"
+          },
+          "explanationText": {
+            "type": "string",
+            "example": "Karena 12 x 12 = 144, maka akar kuadrat 144 adalah 12."
+          },
+          "difficultyWeight": {
+            "type": "number",
+            "example": 1.5,
+            "description": "Bobot kesulitan soal (>= 0)"
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 1,
+            "description": "Urutan soal dalam subtes"
+          },
+          "options": {
+            "description": "Daftar pilihan jawaban",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateOptionItemDto"
+            }
+          }
+        },
+        "required": [
+          "questionText",
+          "options"
+        ]
+      },
+      "UpdateQuestionDto": {
+        "type": "object",
+        "properties": {
+          "questionText": {
+            "type": "string",
+            "example": "Berapakah nilai 12 kuadrat?"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "questionType": {
+            "type": "string",
+            "enum": [
+              "MULTIPLE_CHOICE",
+              "COMPLEX_MULTIPLE_CHOICE",
+              "ESSAY"
+            ]
+          },
+          "explanationText": {
+            "type": "string",
+            "example": "12 x 12 = 144."
+          },
+          "difficultyWeight": {
+            "type": "number",
+            "example": 2.5
+          },
+          "orderIndex": {
+            "type": "number",
+            "example": 1
+          }
+        }
+      },
+      "UpdateOptionDto": {
+        "type": "object",
+        "properties": {
+          "optionLabel": {
+            "type": "string",
+            "example": "C"
+          },
+          "optionText": {
+            "type": "string",
+            "example": "12 (Dua belas)"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "isCorrect": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "StartAttemptDto": {
+        "type": "object",
+        "properties": {
+          "packageId": {
+            "type": "number",
+            "example": 1,
+            "description": "ID paket tryout yang akan dikerjakan"
+          }
+        },
+        "required": [
+          "packageId"
+        ]
+      },
+      "SaveAnswerDto": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "number",
+            "example": 201,
+            "description": "ID soal tryout"
+          },
+          "selectedOptionId": {
+            "type": "number",
+            "example": 301,
+            "description": "ID opsi jawaban yang dipilih (null untuk mengosongkan pilihan)",
+            "nullable": true
+          },
+          "isDoubtful": {
+            "type": "boolean",
+            "example": false,
+            "description": "Penanda ragu-ragu pada soal"
+          }
+        },
+        "required": [
+          "questionId"
+        ]
+      },
+      "CreateDiscussionDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Cara menyelesaikan integral parsial?",
+            "maxLength": 191,
+            "description": "Judul diskusi"
+          },
+          "content": {
+            "type": "string",
+            "example": "Bagaimana menentukan u dan dv pada soal integral parsial?",
+            "description": "Isi pertanyaan atau konten diskusi"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "GENERAL",
+              "TRYOUT_QUESTION",
+              "COURSE_LESSON"
+            ],
+            "default": "GENERAL",
+            "example": "GENERAL",
+            "description": "Kategori diskusi"
+          },
+          "tryoutQuestionId": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true,
+            "description": "ID soal tryout terkait (wajib untuk kategori TRYOUT_QUESTION)"
+          },
+          "lessonId": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true,
+            "description": "ID materi pelajaran terkait (wajib untuk kategori COURSE_LESSON)"
+          },
+          "bountyCoins": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 50,
+            "description": "Jumlah koin bounty yang dikunci untuk jawaban terbaik"
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ]
+      },
+      "CreateReplyDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "example": "Gunakan aturan LIATE untuk memilih u.",
+            "description": "Isi balasan diskusi"
+          },
+          "parentReplyId": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true,
+            "description": "ID balasan induk jika membalas balasan tertentu dalam thread yang sama (opsional)"
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "SendChatMessageDto": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "string",
+            "example": "GLOBAL",
+            "default": "GLOBAL",
+            "maxLength": 191,
+            "description": "Nama channel/room chat tujuan (default: GLOBAL)"
+          },
+          "message": {
+            "type": "string",
+            "example": "Halo teman-teman! Ada yang sudah coba Tryout UTBK #1?",
+            "description": "Isi pesan chat (tidak boleh kosong)"
+          },
+          "replyToId": {
+            "type": "number",
+            "example": 12,
+            "minimum": 1,
+            "maximum": 2147483647,
+            "nullable": true,
+            "description": "ID pesan yang dibalas (opsional)"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      }
+    }
+  }
+}

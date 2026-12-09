@@ -1,47 +1,555 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  uuid      String   @default(uuid())
-  username  String   @unique
-  email     String
-  password  String
-  role      String
-  status    Boolean
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+// ==========================================
+// ENUMS
+// ==========================================
 
-  profile UserProfile?
+enum Role {
+  USER
+  ADMIN
+}
+
+enum NotificationType {
+  SYSTEM
+  ANNOUNCEMENT
+  COURSE
+  TRYOUT
+  TRANSACTION
+  DISCUSSION
+}
+
+enum CoinTransactionType {
+  TOPUP
+  REWARD
+  TRYOUT_FEE
+  PURCHASE
+  DEDUCTION
+  REFUND
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  EXPIRED
+  CANCELLED
+}
+
+enum MembershipPlanType {
+  INDIVIDUAL
+  GROUP
+}
+
+enum LessonBlockType {
+  TEXT
+  IMAGE
+  VIDEO
+  CODE
+  CALLOUT
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  COMPLEX_MULTIPLE_CHOICE
+  ESSAY
+}
+
+enum TryoutAttemptStatus {
+  ONGOING
+  SUBMITTED
+  EVALUATED
+}
+
+enum DiscussionCategory {
+  GENERAL
+  TRYOUT_QUESTION
+  COURSE_LESSON
+}
+
+// ==========================================
+// USER & PROFILE & NOTIFICATION
+// ==========================================
+
+model User {
+  id           Int       @id @default(autoincrement())
+  uuid         String    @unique @default(uuid())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         Role      @default(USER)
+  status       Boolean   @default(true)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  profile           UserProfile?
+  wallet            CoinWallet?
+  notifications     UserNotification[]
+  lessonProgress    UserLessonProgress[]
+  tryoutAttempts    UserTryoutAttempt[]
+  discussionThreads DiscussionThread[]
+  discussionReplies DiscussionReply[]
+  discussionVotes   DiscussionVote[]
+  chatMessages      GlobalChatMessage[]
 
   @@map("users")
 }
 
 model UserProfile {
-  id   Int    @id @default(autoincrement())
-  uuid String @default(uuid())
+  id               Int       @id @default(autoincrement())
+  uuid             String    @unique @default(uuid())
+  userId           Int       @unique @map("user_id")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName         String    @map("full_name")
+  avatarUrl        String?   @map("avatar_url")
+  noHandphone      String?   @map("no_handphone")
+  bio              String?
+  gradeLevel       String?   @map("grade_level")
+  reputationPoints Int       @default(0) @map("reputation_points")
+  schoolName       String?   @map("school_name")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
 
-  userId Int  @unique
-  user   User @relation(fields: [userId], references: [id])
+  @@map("user_profiles")
+}
 
-  fullname         String
-  avatarUrl        String
-  noHandphone      String
-  bio              String
-  gradeLevel       String
-  reputationPoints Int
-  schoolName       String
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @default(now())
+model UserNotification {
+  id               Int              @id @default(autoincrement())
+  uuid             String           @unique @default(uuid())
+  recipientId      Int              @map("recipient_id")
+  recipient        User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  title            String
+  message          String
+  notificationType NotificationType @map("notification_type")
+  targetUrl        String?          @map("target_url")
+  isRead           Boolean          @default(false) @map("is_read")
+  readAt           DateTime?        @map("read_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  @@index([recipientId, isRead])
+  @@map("user_notifications")
+}
+
+// ==========================================
+// ECONOMY & COIN & MEMBERSHIP
+// ==========================================
+
+model CoinWallet {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid())
+  userId        Int      @unique @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance       Decimal  @default(0.00) @db.Decimal(12, 2)
+  lockedBalance Int      @default(0) @map("locked_balance")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  transactions CoinTransaction[]
+  payments     TopUpPayment[]
+
+  @@map("coin_wallets")
+}
+
+model CoinTransaction {
+  id              Int                 @id @default(autoincrement())
+  uuid            String              @unique @default(uuid())
+  walletId        Int                 @map("wallet_id")
+  wallet          CoinWallet          @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  amount          Int
+  transactionType CoinTransactionType @map("transaction_type")
+  description     String?
+  createdAt       DateTime            @default(now()) @map("created_at")
+
+  @@index([walletId])
+  @@map("coin_transactions")
+}
+
+model CoinPackage {
+  id          Int       @id @default(autoincrement())
+  uuid        String    @unique @default(uuid())
+  packageName String    @map("package_name")
+  coinAmount  Int       @map("coin_amount")
+  priceIdr    Int       @map("price_idr")
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  payments TopUpPayment[]
+
+  @@map("coin_packages")
+}
+
+model TopUpPayment {
+  id                Int           @id @default(autoincrement())
+  uuid              String        @unique @default(uuid())
+  walletId          Int           @map("wallet_id")
+  wallet            CoinWallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  packageId         Int           @map("package_id")
+  package           CoinPackage   @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  paymentGatewayRef String?       @map("payment_gateway_ref")
+  paymentMethod     String?       @map("payment_method")
+  totalPrice        Int           @map("total_price")
+  paymentUrl        String?       @map("payment_url")
+  status            PaymentStatus @default(PENDING)
+  paidAt            DateTime?     @map("paid_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  @@index([walletId])
+  @@map("top_up_payments")
+}
+
+model MembershipPlan {
+  id                 Int                @id @default(autoincrement())
+  uuid               String             @unique @default(uuid())
+  planName           String             @map("plan_name")
+  planType           MembershipPlanType @default(INDIVIDUAL) @map("plan_type")
+  maxMembers         Int                @default(1) @map("max_members")
+  durationDays       Int                @default(30) @map("duration_days")
+  priceIdr           Int                @map("price_idr")
+  bonusCoinPerMember Int                @default(0) @map("bonus_coin_per_member")
+  isActive           Boolean            @default(true) @map("is_active")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+  deletedAt          DateTime?          @map("deleted_at")
+
+  @@map("membership_plans")
+}
+
+// ==========================================
+// COURSE & LMS
+// ==========================================
+
+model Course {
+  id           Int       @id @default(autoincrement())
+  uuid         String    @unique @default(uuid())
+  title        String
+  slug         String    @unique
+  description  String
+  category     String
+  thumbnailUrl String?   @map("thumbnail_url")
+  level        String
+  isFree       Boolean   @default(true) @map("is_free")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  modules CourseModule[]
+
+  @@map("courses")
+}
+
+model CourseModule {
+  id         Int       @id @default(autoincrement())
+  uuid       String    @unique @default(uuid())
+  courseId   Int       @map("course_id")
+  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title      String
+  orderIndex Int       @default(0) @map("order_index")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  lessons LessonMaterial[]
+
+  @@index([courseId, orderIndex])
+  @@map("course_modules")
+}
+
+model LessonMaterial {
+  id                   Int          @id @default(autoincrement())
+  uuid                 String       @unique @default(uuid())
+  moduleId             Int          @map("module_id")
+  module               CourseModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title                String
+  slug                 String
+  estimatedReadMinutes Int          @default(0) @map("estimated_read_minutes")
+  orderIndex           Int          @default(0) @map("order_index")
+  isPreviewFree        Boolean      @default(true) @map("is_preview_free")
+  createdAt            DateTime     @default(now()) @map("created_at")
+  updatedAt            DateTime     @updatedAt @map("updated_at")
+  deletedAt            DateTime?    @map("deleted_at")
+
+  blocks            LessonContentBlock[]
+  userProgresses    UserLessonProgress[]
+  discussionThreads DiscussionThread[]
+
+  @@index([moduleId, orderIndex])
+  @@map("lesson_materials")
+}
+
+model LessonContentBlock {
+  id          Int             @id @default(autoincrement())
+  uuid        String          @unique @default(uuid())
+  lessonId    Int             @map("lesson_id")
+  lesson      LessonMaterial  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  blockType   LessonBlockType @map("block_type")
+  textContent String?         @map("text_content")
+  mediaUrl    String?         @map("media_url")
+  caption     String?
+  orderIndex  Int             @default(0) @map("order_index")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  @@index([lessonId, orderIndex])
+  @@map("lesson_content_blocks")
+}
+
+model UserLessonProgress {
+  id                Int            @id @default(autoincrement())
+  uuid              String         @unique @default(uuid())
+  userId            Int            @map("user_id")
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId          Int            @map("lesson_id")
+  lesson            LessonMaterial @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  isCompleted       Boolean        @default(false) @map("is_completed")
+  lastWatchedSecond Int            @default(0) @map("last_watched_second")
+  completedAt       DateTime?      @map("completed_at")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  @@unique([userId, lessonId])
+  @@map("user_lesson_progresses")
+}
+
+// ==========================================
+// TRYOUT & CBT ENGINE
+// ==========================================
+
+model LearningProgram {
+  id          Int       @id @default(autoincrement())
+  uuid        String    @unique @default(uuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  tryoutPackages TryoutPackage[]
+
+  @@map("learning_programs")
+}
+
+model TryoutPackage {
+  id                   Int             @id @default(autoincrement())
+  uuid                 String          @unique @default(uuid())
+  programId            Int             @map("program_id")
+  program              LearningProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  title                String
+  description          String
+  totalDurationMinutes Int             @map("total_duration_minutes")
+  isFree               Boolean         @default(false) @map("is_free")
+  startTime            DateTime?       @map("start_time")
+  endTime              DateTime?       @map("end_time")
+  isActive             Boolean         @default(true) @map("is_active")
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+  deletedAt            DateTime?       @map("deleted_at")
+
+  subtests TryoutSubtest[]
+  attempts UserTryoutAttempt[]
+
+  @@index([programId])
+  @@map("tryout_packages")
+}
+
+model TryoutSubtest {
+  id              Int           @id @default(autoincrement())
+  uuid            String        @unique @default(uuid())
+  packageId       Int           @map("package_id")
+  tryoutPackage   TryoutPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  subtestName     String        @map("subtest_name")
+  durationMinutes Int           @map("duration_minutes")
+  questionCount   Int           @default(0) @map("question_count")
+  orderIndex      Int           @default(0) @map("order_index")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  deletedAt       DateTime?     @map("deleted_at")
+
+  questions TryoutQuestion[]
+
+  @@index([packageId, orderIndex])
+  @@map("tryout_subtests")
+}
+
+model TryoutQuestion {
+  id               Int           @id @default(autoincrement())
+  uuid             String        @unique @default(uuid())
+  subtestId        Int           @map("subtest_id")
+  subtest          TryoutSubtest @relation(fields: [subtestId], references: [id], onDelete: Cascade)
+  questionText     String        @map("question_text")
+  imageUrl         String?       @map("image_url")
+  questionType     QuestionType  @default(MULTIPLE_CHOICE) @map("question_type")
+  explanationText  String?       @map("explanation_text")
+  difficultyWeight Float         @default(1.0) @map("difficulty_weight")
+  orderIndex       Int           @default(0) @map("order_index")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  deletedAt        DateTime?     @map("deleted_at")
+
+  options           TryoutOption[]
+  userAnswers       UserTryoutAnswer[]
+  discussionThreads DiscussionThread[]
+
+  @@index([subtestId, orderIndex])
+  @@map("tryout_questions")
+}
+
+model TryoutOption {
+  id          Int            @id @default(autoincrement())
+  uuid        String         @unique @default(uuid())
+  questionId  Int            @map("question_id")
+  question    TryoutQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  optionLabel String         @map("option_label")
+  optionText  String         @map("option_text")
+  imageUrl    String?        @map("image_url")
+  isCorrect   Boolean        @default(false) @map("is_correct")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  deletedAt   DateTime?      @map("deleted_at")
+
+  selectedInAnswers UserTryoutAnswer[]
+
+  @@index([questionId])
+  @@map("tryout_options")
+}
+
+model UserTryoutAttempt {
+  id            Int                 @id @default(autoincrement())
+  uuid          String              @unique @default(uuid())
+  userId        Int                 @map("user_id")
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  packageId     Int                 @map("package_id")
+  tryoutPackage TryoutPackage       @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  status        TryoutAttemptStatus @default(ONGOING)
+  totalScore    Float               @default(0.0) @map("total_score")
+  totalCorrect  Int                 @default(0) @map("total_correct")
+  totalWrong    Int                 @default(0) @map("total_wrong")
+  startedAt     DateTime            @default(now()) @map("started_at")
+  finishedAt    DateTime?           @map("finished_at")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  answers UserTryoutAnswer[]
+
+  @@index([userId, packageId])
+  @@map("user_tryout_attempts")
+}
+
+model UserTryoutAnswer {
+  id               Int               @id @default(autoincrement())
+  uuid             String            @unique @default(uuid())
+  attemptId        Int               @map("attempt_id")
+  attempt          UserTryoutAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId       Int               @map("question_id")
+  question         TryoutQuestion    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedOptionId Int?              @map("selected_option_id")
+  selectedOption   TryoutOption?     @relation(fields: [selectedOptionId], references: [id], onDelete: SetNull)
+  isDoubtful       Boolean           @default(false) @map("is_doubtful")
+  isCorrect        Boolean           @default(false) @map("is_correct")
+  answeredAt       DateTime          @default(now()) @map("answered_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  @@unique([attemptId, questionId])
+  @@map("user_tryout_answers")
+}
+
+// ==========================================
+// DISCUSSION & GLOBAL CHAT
+// ==========================================
+
+model DiscussionThread {
+  id               Int                @id @default(autoincrement())
+  uuid             String             @unique @default(uuid())
+  authorId         Int                @map("author_id")
+  author           User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title            String
+  content          String
+  category         DiscussionCategory @default(GENERAL)
+  tryoutQuestionId Int?               @map("tryout_question_id")
+  tryoutQuestion   TryoutQuestion?    @relation(fields: [tryoutQuestionId], references: [id], onDelete: SetNull)
+  lessonId         Int?               @map("lesson_id")
+  lesson           LessonMaterial?    @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  bountyCoins      Int                @default(0) @map("bounty_coins")
+  isResolved       Boolean            @default(false) @map("is_resolved")
+  bestReplyId      Int?               @map("best_reply_id")
+  viewCount        Int                @default(0) @map("view_count")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  deletedAt        DateTime?          @map("deleted_at")
+
+  replies DiscussionReply[]
+
+  @@index([category, createdAt])
+  @@index([tryoutQuestionId])
+  @@index([lessonId])
+  @@map("discussion_threads")
+}
+
+model DiscussionReply {
+  id            Int               @id @default(autoincrement())
+  uuid          String            @unique @default(uuid())
+  threadId      Int               @map("thread_id")
+  thread        DiscussionThread  @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId      Int               @map("author_id")
+  author        User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parentReplyId Int?              @map("parent_reply_id")
+  parentReply   DiscussionReply?  @relation("ReplyNesting", fields: [parentReplyId], references: [id], onDelete: SetNull)
+  childReplies  DiscussionReply[] @relation("ReplyNesting")
+  content       String
+  isBestAnswer  Boolean           @default(false) @map("is_best_answer")
+  upvoteCount   Int               @default(0) @map("upvote_count")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  deletedAt     DateTime?         @map("deleted_at")
+
+  votes DiscussionVote[]
+
+  @@index([threadId, createdAt])
+  @@map("discussion_replies")
+}
+
+model DiscussionVote {
+  id        Int             @id @default(autoincrement())
+  uuid      String          @unique @default(uuid())
+  replyId   Int             @map("reply_id")
+  reply     DiscussionReply @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  userId    Int             @map("user_id")
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  @@unique([replyId, userId])
+  @@map("discussion_votes")
+}
+
+model GlobalChatMessage {
+  id        Int                 @id @default(autoincrement())
+  uuid      String              @unique @default(uuid())
+  senderId  Int                 @map("sender_id")
+  sender    User                @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  room      String              @default("GLOBAL")
+  message   String
+  replyToId Int?                @map("reply_to_id")
+  replyTo   GlobalChatMessage?  @relation("ChatReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   GlobalChatMessage[] @relation("ChatReply")
+  createdAt DateTime            @default(now()) @map("created_at")
+  deletedAt DateTime?           @map("deleted_at")
+
+  @@index([room, createdAt])
+  @@map("global_chat_messages")
 }
